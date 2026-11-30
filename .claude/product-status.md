@@ -1,6 +1,6 @@
 # Product Status
 
-Last updated: 2026-11-25. Branch: `dev`.
+Last updated: 2026-11-30. Branch: `dev`.
 
 Read `.claude/rules/rules.md` before starting any task. Those rules are mandatory.
 
@@ -17,13 +17,13 @@ Read `.claude/rules/rules.md` before starting any task. Those rules are mandator
 | FAQs page, new Figma design | Done (`/faqs`, hero illustration, category tabs, four FAQ categories) |
 | Remaining pages (Resources) | Not started |
 | User Dashboard | In progress (mock data, no auth guard): overview (`/dashboard`), Find Care with profile panel (`/dashboard/find-care`) and booking flow (`/dashboard/find-care/[professionalId]/book`), My bookings (`/dashboard/bookings`), Booking details (`/dashboard/bookings/[bookingId]`) and Messages (`/dashboard/messages/[conversationId]`) done; Payment and Settings not started (no Figma frames seen yet) |
-| Auth screens | Done (`/sign-in`, `/sign-up`; professional sign up is an account step plus three stages; Formik + Yup, simulated requests, no backend) |
+| Auth screens | Done (`/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password`; professional sign up is an account step, an email code step, then three stages; Formik + Yup, simulated requests, not yet wired to the API) |
 | Real CTAs, backend | Partial (Sign In and Join as a Professional link to auth; other buttons still show "Coming soon") |
 
 ## Stack
 
 - Next.js 16 (App Router, Turbopack), React 19, TypeScript, Tailwind CSS v4
-- shadcn/ui on Base UI (`components.json` style `base-vega`). Installed: accordion, alert-dialog, avatar, badge, button, calendar (react-day-picker), card, carousel, checkbox, dialog, dropdown-menu, field, input, input-group, label, pagination, popover, radio-group, scroll-area, select, separator, sheet, sidebar, skeleton, slider, tabs, textarea, tooltip
+- shadcn/ui on Base UI (`components.json` style `base-vega`). Installed: accordion, alert-dialog, avatar, badge, button, calendar (react-day-picker), card, carousel, checkbox, dialog, dropdown-menu, field, input, input-group, input-otp, label, pagination, popover, radio-group, scroll-area, select, separator, sheet, sidebar, skeleton, slider, tabs, textarea, tooltip
 - Forms: react-hook-form + zod (`@hookform/resolvers`), reusable fields in `src/components/form`
 - Embla Carousel with `embla-carousel-autoplay`
 - GSAP 3 (ScrollTrigger, SplitText, `@gsap/react`) and Lenis smooth scroll
@@ -130,8 +130,10 @@ Carousels:
 - Contact topics are placeholder copy written in code; Figma had none. The contact FAQ preview reuses the approved FAQ copy
 - FAQs page answers use the approved client copy (updated 2026-11-18). Figma's "Nestora" mentions were changed to Avelliq
 - FAQ hero illustration (`assets/images/faq/faq-illustration.svg`) was merged from the Figma layer SVGs because the file has no export access for this account
-- Professional sign up (`useProfessionalSignUp`) keeps all values in one Formik instance and swaps the Yup schema per step. "Verify Email & Continue" is simulated: no email is sent. Values are held in memory only because they include SSN digits, so a refresh restarts the flow
-- Figma has no designs for email verification, Forgot Password or Care Agency sign up. Forgot Password and Google show the Coming soon alert, and the Care Agency tab is disabled
+- Professional sign up (`useProfessionalSignUp`) keeps all values in one Formik instance and swaps the Yup schema per step. "Verify Email & Continue" sends a 6 digit code and opens the "verify" step (shadcn InputOTP via `FormikOtpField`, Resend with a 60 second cooldown). Both requests are simulated: no email is sent and any 6 digits pass. Back from Personal returns to the account step, skipping the code step, because resubmitting the account step sends a fresh code. Values are held in memory only because they include SSN digits, so a refresh restarts the flow
+- "Forgot Password?" on sign in links to `/forgot-password`: an email field, then a "Check Your Email" state that never says whether the account exists (the API answers the same either way). "Use a different email" returns to the form with the email kept. Both password pages share `PasswordRecoveryShell`
+- `/reset-password?token=...` is the target of the password reset email from the API. Without a token it shows an expired link state with "Request a New Link" (to `/forgot-password`). The page sets `referrer: no-referrer` and `noindex` because the token is in the URL. Submitting is simulated and redirects to sign in
+- Figma has no designs for email verification, reset password, Forgot Password or Care Agency sign up; those screens follow the existing auth layout. Google still shows the Coming soon alert, and the Care Agency tab is disabled
 - Hero category photos: Figma's Lifestyle assistant and Pet Care bitmaps are pre-stretched (2:3 and 3:2) and squeezed back by a fill-mode fill, so the local files are resampled to the 244:215 card ratio. Re-exporting the raw bitmaps brings the distortion back
 - Dashboard: shell lives in `src/app/(dashboard)/layout.tsx` (shadcn Sidebar, drawer below 768px). Layouts use container queries because the sidebar changes the available width. Dates come from `useNow` (null on the server, so skeletons render first); bookings in `data/mock.ts` are relative to today
 - Dashboard nav items without a page show the Coming soon alert. Logout links to `/sign-in` because there is no session yet. Client sign in redirects to `/dashboard`; professional sign in goes to the home page until a professional dashboard exists

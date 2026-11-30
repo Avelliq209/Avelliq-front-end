@@ -13,18 +13,24 @@ import {
 
 import { PROFESSIONAL_SIGN_UP_STAGES } from "../data/content"
 import type { ProfessionalSignUpStep } from "../types"
-import { authHref } from "../utils"
+import { authHref, runWithErrorToast } from "../utils"
 import { useAuthSubmit } from "./use-auth-submit"
+import { useResendCooldown } from "./use-resend-cooldown"
 
 const STEPS: ProfessionalSignUpStep[] = [
   "account",
+  "verify",
   ...PROFESSIONAL_SIGN_UP_STAGES.map(({ stage }) => stage),
 ]
 
-const EMAIL_ERROR_MESSAGE = "We couldn't verify your email. Please try again."
+const RESEND_COOLDOWN_SECONDS = 60
+const SEND_CODE_ERROR_MESSAGE = "We couldn't send your verification code. Please try again."
+const VERIFY_CODE_ERROR_MESSAGE = "We couldn't verify that code. Please try again."
 
 export function useProfessionalSignUp() {
   const [step, setStep] = useState<ProfessionalSignUpStep>("account")
+  const [isResending, setIsResending] = useState(false)
+  const { secondsLeft: resendSecondsLeft, startCooldown } = useResendCooldown(RESEND_COOLDOWN_SECONDS)
   const stepIndex = STEPS.indexOf(step)
 
   const createAccount = useAuthSubmit<ProfessionalSignUpFormValues>({
@@ -41,14 +47,17 @@ export function useProfessionalSignUp() {
       if (step === "security") return createAccount(values, helpers)
 
       if (step === "account") {
-        try {
-          await simulateRequest()
-        } catch (error) {
-          console.error(EMAIL_ERROR_MESSAGE, error)
-          toast.error(EMAIL_ERROR_MESSAGE)
-          return
-        }
+        const isSent = await runWithErrorToast(simulateRequest, SEND_CODE_ERROR_MESSAGE)
+        if (!isSent) return
+        helpers.setFieldValue("verificationCode", "", false)
+        startCooldown()
       }
+
+      if (step === "verify") {
+        const isVerified = await runWithErrorToast(simulateRequest, VERIFY_CODE_ERROR_MESSAGE)
+        if (!isVerified) return
+      }
+
       goToStep(STEPS[stepIndex + 1])
     },
   })
@@ -60,11 +69,28 @@ export function useProfessionalSignUp() {
     setStep(target)
   }
 
+  // Once the email is verified, Back skips the code step: resubmitting the account step sends a fresh code anyway.
+  function goBack() {
+    goToStep(step === "personal" ? "account" : STEPS[stepIndex - 1])
+  }
+
+  async function resendCode() {
+    setIsResending(true)
+    const isSent = await runWithErrorToast(simulateRequest, SEND_CODE_ERROR_MESSAGE)
+    setIsResending(false)
+    if (!isSent) return
+    startCooldown()
+    toast.success(`We sent a new code to ${formik.values.emailAddress}.`)
+  }
+
   return {
     formik,
     step,
     isSecurityComplete: PROFESSIONAL_SIGN_UP_SCHEMAS.security.isValidSync(formik.values),
     goToStep,
-    goBack: () => goToStep(STEPS[stepIndex - 1]),
+    goBack,
+    resendCode,
+    isResending,
+    resendSecondsLeft,
   }
 }

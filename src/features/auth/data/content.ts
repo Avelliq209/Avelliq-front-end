@@ -63,6 +63,28 @@ export const AUTH_CONTENT: Record<AuthMode, Record<AuthRole, AuthScreenContent>>
   },
 }
 
+export const PASSWORD_RECOVERY_TAGLINE = CLIENT_TAGLINE
+
+export const PASSWORD_RECOVERY_CONTENT = {
+  forgot: {
+    title: "Forgot Your Password?",
+    description: "Enter the email you signed up with and we'll send you a link to reset your password.",
+  },
+  sent: {
+    title: "Check Your Email",
+    description: "Follow the link in the email to choose a new password.",
+  },
+  reset: {
+    title: "Reset Your Password",
+    description: "Choose a new password for your Avelliq account.",
+  },
+  expired: {
+    title: "This Link Has Expired",
+    description:
+      "Password reset links can only be used once and expire after an hour. Please request a new one.",
+  },
+} satisfies Record<string, { title: string; description: string }>
+
 export const AUTH_ROLE_TABS: { role: AuthRole; label: string }[] = [
   { role: "client", label: "I'm looking for care" },
   { role: "professional", label: "I'm a Professional" },

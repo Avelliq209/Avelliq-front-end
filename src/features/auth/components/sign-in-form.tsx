@@ -1,12 +1,16 @@
 "use client"
 
+import Link from "next/link"
+
 import { FormikCheckboxField } from "@/components/form/formik/formik-checkbox-field"
 import { FormikForm } from "@/components/form/formik/formik-form"
 import { FormikInputField } from "@/components/form/formik/formik-input-field"
 import { FormikPasswordField } from "@/components/form/formik/formik-password-field"
 import { SubmitButton } from "@/components/form/submit-button"
-import { ComingSoonButton } from "@/components/shared/coming-soon-button"
+import { buttonVariants } from "@/components/ui/button"
+import { ROUTES } from "@/config/site"
 import { simulateRequest } from "@/lib/simulate-request"
+import { cn } from "@/lib/utils"
 import { LOGIN_INITIAL_VALUES, loginValidationSchema } from "@/schemas/validation-schemas"
 
 import { SIGN_IN_REDIRECTS } from "../data/content"
@@ -42,9 +46,12 @@ export function SignInForm({ role }: { role: AuthRole }) {
           label={<span className="text-sm text-muted-foreground">Remember me</span>}
           className="w-auto"
         />
-        <ComingSoonButton variant="link" className="h-auto p-0 text-sm font-semibold">
+        <Link
+          href={ROUTES.forgotPassword}
+          className={cn(buttonVariants({ variant: "link" }), "h-auto p-0 text-sm font-semibold")}
+        >
           Forgot Password?
-        </ComingSoonButton>
+        </Link>
       </div>
 
       <SubmitButton size="pill-lg" isLoading={formik.isSubmitting} loadingLabel="Signing in..." className="w-full">

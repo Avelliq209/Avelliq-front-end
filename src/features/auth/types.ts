@@ -15,4 +15,4 @@ export interface AuthScreenContent {
 
 export type ProfessionalSignUpStage = "personal" | "professional" | "security"
 
-export type ProfessionalSignUpStep = "account" | ProfessionalSignUpStage
+export type ProfessionalSignUpStep = "account" | "verify" | ProfessionalSignUpStage
