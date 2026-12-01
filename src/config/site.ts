@@ -49,6 +49,11 @@ export const ROUTES = {
   findCare: "/dashboard/find-care",
   bookings: "/dashboard/bookings",
   messages: "/dashboard/messages",
+  professionalDashboard: "/professional",
+  professionalBookings: "/professional/bookings",
+  professionalCalendar: "/professional/calendar",
+  professionalCareRequests: "/professional/care-requests",
+  professionalEarnings: "/professional/earnings",
 } as const
 
 export const MAIN_NAV: NavItem[] = [
