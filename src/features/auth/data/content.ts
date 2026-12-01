@@ -96,10 +96,10 @@ export const AUTH_ROUTES: Record<AuthMode, string> = {
   "sign-up": ROUTES.signUp,
 }
 
-// Professionals and agencies have no dashboard yet, so they land on the home page.
+// Agencies have no dashboard yet, so they land on the home page.
 export const ROLE_LANDING_PAGES: Record<UserRole, string> = {
   CLIENT: ROUTES.dashboard,
-  PROFESSIONAL: ROUTES.home,
+  PROFESSIONAL: ROUTES.professionalDashboard,
   AGENCY: ROUTES.home,
 }
 

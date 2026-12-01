@@ -17,6 +17,7 @@ Read `.claude/rules/rules.md` before starting any task. Those rules are mandator
 | FAQs page, new Figma design | Done (`/faqs`, hero illustration, category tabs, four FAQ categories) |
 | Remaining pages (Resources) | Not started |
 | User Dashboard | In progress (signed-in clients only via `AuthGuard`; the user's name comes from the API, everything else is still mock data): overview (`/dashboard`), Find Care with profile panel (`/dashboard/find-care`) and booking flow (`/dashboard/find-care/[professionalId]/book`), My bookings (`/dashboard/bookings`), Booking details (`/dashboard/bookings/[bookingId]`) and Messages (`/dashboard/messages/[conversationId]`) done; Payment and Settings not started (no Figma frames seen yet) |
+| Professional Dashboard | In progress (signed-in professionals only via `AuthGuard`; the name comes from the API, everything else is mock data): overview (`/professional`), My bookings (`/professional/bookings`), Calendar with Block Time (`/professional/calendar`), Earnings (`/professional/earnings`) and Care Requests (`/professional/care-requests`) done; Messages, Reviews and Settings not started |
 | Auth screens | Done (`/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password`; professional sign up is an account step, an email code step, then three stages; Formik + Yup, wired to the avelliq-server auth API) |
 | Real CTAs, backend | Partial (auth is live against avelliq-server; Sign In and Join as a Professional link to auth; other buttons still show "Coming soon") |
 
@@ -56,7 +57,8 @@ src/
     trust-safety/            hero, framework, screening, safety-features (families and professionals), stats, guidelines, support, feature-card, data, types
     contact/                 hero, highlights, form section, contact-form (client), methods, faq preview, schema (zod), actions (server action), data, types
     faq/                     FaqAccordion (preview and list variants), hero, category nav and section, FAQ_CATEGORIES data (FAQS is the contact preview subset)
-    dashboard/               shell (sidebar, header), DashboardPage and DashboardPageHeader (use on every dashboard screen), overview cards
+    dashboard/               DashboardShell (AuthGuard, sidebar, header) shared by both dashboards, DASHBOARD_NAVIGATION (per role, passed by key), DashboardPage and DashboardPageHeader (use on every dashboard screen), StatGrid and StatCard, client overview cards
+    professional-dashboard/  Job model (the professional's side of a booking), mock jobs, clients, care requests, earnings and activity, in-memory blocked time store, calendar helpers, overview cards, job list, schedule board, Block Time dialog, earnings chart and payout cards
     professionals/           shared professional model, PROFESSIONALS mock list, getProfessional, ProfessionalCard, ProfessionalPortrait, ProfileSheet
     find-care/               FindCare page (tabs, search form, filters form and mobile sheet, sort, pagination), search lib, useCareSearch
     bookings/                Booking model, mock bookings, in-memory booking store, pricing, useBookings (mock plus created, resolves statuses), My bookings page and list, Booking details, BookingSummary, WeekCardShell, saved cards
@@ -64,7 +66,7 @@ src/
     messages/                Conversation model (one per professional), mock conversations, in-memory message store, useConversations, inbox, conversation, care context, new message dialog
     testimonials/            section, carousel, card, data, types
   config/site.ts             site config, ROUTES, MAIN_NAV, FOOTER_NAV, LEGAL_NAV, SOCIAL_LINKS, ANNOUNCEMENT
-  hooks/                     use-autoplay, use-carousel-index, use-scroll-lock
+  hooks/                     use-autoplay, use-carousel-index, use-scroll-lock, use-now, use-filtered-list (filters plus pagination)
   lib/                       utils (cn, getInitials, slugify), gsap (plugin registration), motion (media queries, reveal trigger, intro state, pin helpers)
   assets/
     images/                  home/, services/cards, services/gallery, services/* (dialog images), testimonials/, textures/
@@ -137,7 +139,7 @@ Carousels:
 - Figma has no designs for email verification, reset password, Forgot Password or Care Agency sign up; those screens follow the existing auth layout. Google still shows the Coming soon alert, and the Care Agency tab is disabled
 - Hero category photos: Figma's Lifestyle assistant and Pet Care bitmaps are pre-stretched (2:3 and 3:2) and squeezed back by a fill-mode fill, so the local files are resampled to the 244:215 card ratio. Re-exporting the raw bitmaps brings the distortion back
 - Dashboard: shell lives in `src/app/(dashboard)/layout.tsx` (shadcn Sidebar, drawer below 768px). Layouts use container queries because the sidebar changes the available width. Dates come from `useNow` (null on the server, so skeletons render first); bookings in `data/mock.ts` are relative to today
-- Dashboard nav items without a page show the Coming soon alert. Logout (sidebar and profile menu) calls the API, clears the React Query cache and goes to `/sign-in`. Sign in redirects by the account's role (`ROLE_LANDING_PAGES`): clients to `/dashboard`, professionals and agencies to the home page until their dashboards exist
+- Dashboard nav items without a page show the Coming soon alert. Logout (sidebar and profile menu) calls the API, clears the React Query cache and goes to `/sign-in`. Sign in redirects by the account's role (`ROLE_LANDING_PAGES`): clients to `/dashboard`, professionals to `/professional`, agencies to the home page until their dashboard exists
 - Figma's dashboard greets "Sarah" while the header shows "Keylla Rose", and the week card names "Emily" for the booking shown with Dr. Eneoma Adebayo. The code uses one user (Keylla Rose) and one bookings list
 - Find Care: Figma's first card says "Sarah Mitchell" but the panel it opens is Dr. Eneoma Adebayo (same photo and stats), so the code uses Eneoma for both. The panel's second location ("Boston, NA") and "France" were dropped. The mock user is now in New York to match Find Care
 - Find Care results are mock data: six childcare professionals from Figma plus placeholders without photos (initials shown). Counts and pages are real, so they differ from Figma's 72. Care type filters come from each service's offerings. Only Eneoma has a full profile; the other panels skip sections without data. Saved professionals are kept in memory only
@@ -152,6 +154,10 @@ Carousels:
 - Messages: sent messages, read and archived state live in memory until reload, and nobody replies. `/dashboard/messages` previews the latest conversation on wide screens without marking it read; phones show the inbox first. The linked booking is the next one with that professional, or the latest past one. Attach, voice and shared files show Coming soon. The info button opens a menu (profile, booking, archive) because Figma does not define it
 - Payment wording comes from `describePayment`: pending bookings read "estimated, no charge yet" everywhere (Figma Messages), replacing "paid" on My bookings. Figma Messages also labels Grace's pending booking "Confirmed"; the code shows Awaiting
 - Cancelled bookings still read "Paid", as in Figma; refund wording needs a product decision
+- Professional dashboard: client rows reuse `BookingRowLayout`, `BookingFilterBar` and `useFilteredList` from bookings. Job statuses resolve with the clock (confirmed becomes In progress, then Completed; unanswered requests lapse to Cancelled). "View details" opens `/professional/calendar?booking=<id>` with that booking selected, because Figma has no professional booking details page. Mock client photos reuse the professional portraits, as Figma does
+- Professional calendar: Month, Week and Day views start on Sunday (Figma). On narrow month views events show as coloured bars and the Bookings list below is the tap target. Blocked time saves to memory only and is lost on reload. Block Time's start and end times reuse the booking flow's 30 minute slots
+- Professional Care Requests has an empty Figma frame, so the page lists the mock requests with the overview's request item until a design exists. Earnings figures, chart data and payout details are mock; Pay-out Details, Update Pay-out Settings, View Profile and Update Profile show Coming soon
+- The professional Message nav item shows Coming soon: the messages feature assumes the signed-in user is the client and needs a refactor before professionals can use it
 - "Booking Details" was removed from the sidebar (missing in the newer Figma frames); it opens from My bookings, the dashboard and the confirmation
 - shadcn tabs, slider, popover, calendar and pagination were added from the official GitHub source because ui.shadcn.com was unreachable; Slider has an extra `getThumbLabel` prop and SheetContent an `overlayClassName` prop
 - Form inputs use the `stroke` border instead of Figma's near-invisible `sand` border for contrast
@@ -160,10 +166,11 @@ Carousels:
 ## Next Steps
 
 1. Dashboard: Payment and Settings need designs; Reschedule, Post a Care Request and Request details need flows
-2. Decide whether the home gallery dialog (service-detail.tsx) should be replaced by the new service CTA modal or redesigned separately
-3. Build the remaining page (Resources)
-4. Wire `sendContactMessage` (src/features/contact/actions.ts) to a real delivery channel (email service or API); it only validates today
-5. Replace "Coming soon" alerts with real routes or flows as they become available
+2. Professional Messages: generalise the messages feature so either party can be the signed-in user, then add `/professional/messages`
+3. Decide whether the home gallery dialog (service-detail.tsx) should be replaced by the new service CTA modal or redesigned separately
+4. Build the remaining page (Resources)
+5. Wire `sendContactMessage` (src/features/contact/actions.ts) to a real delivery channel (email service or API); it only validates today
+6. Replace "Coming soon" alerts with real routes or flows as they become available
 
 ## Working Agreements
 
