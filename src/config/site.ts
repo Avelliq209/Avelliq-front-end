@@ -43,6 +43,8 @@ export const ROUTES = {
   faqs: "/faqs",
   signIn: "/sign-in",
   signUp: "/sign-up",
+  forgotPassword: "/forgot-password",
+  resetPassword: "/reset-password",
   dashboard: "/dashboard",
   findCare: "/dashboard/find-care",
   bookings: "/dashboard/bookings",

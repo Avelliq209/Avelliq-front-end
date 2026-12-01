@@ -14,6 +14,8 @@ import {
   CARD_SECURITY_CODE_PATTERN,
   PHONE_PATTERN,
   SSN_LAST_FOUR_PATTERN,
+  VERIFICATION_CODE_LENGTH,
+  VERIFICATION_CODE_PATTERN,
   ZIP_CODE_PATTERN,
 } from "@/lib/patterns"
 
@@ -64,6 +66,13 @@ function isAtLeastAge(value: string | undefined, age: number) {
   return birthDate <= cutoff
 }
 
+export const forgotPasswordValidationSchema = yup.object({ emailAddress })
+
+export const resetPasswordValidationSchema = yup.object({
+  password: newPassword,
+  confirmPassword,
+})
+
 export const loginValidationSchema = yup.object({
   emailAddress,
   password: yup.string().required("Password is required."),
@@ -86,6 +95,13 @@ const professionalAccountSchema = yup.object({
   password: newPassword,
   agreeToTerms: acceptance(
     "Please accept the terms and consent to a background check to continue."
+  ),
+})
+
+const professionalVerifySchema = yup.object({
+  verificationCode: requiredText(`Enter the ${VERIFICATION_CODE_LENGTH} digit code from your email.`).matches(
+    VERIFICATION_CODE_PATTERN,
+    `Enter the ${VERIFICATION_CODE_LENGTH} digit code from your email.`
   ),
 })
 
@@ -124,6 +140,7 @@ const professionalSecuritySchema = yup.object({
 
 export const PROFESSIONAL_SIGN_UP_SCHEMAS = {
   account: professionalAccountSchema,
+  verify: professionalVerifySchema,
   personal: professionalPersonalSchema,
   professional: professionalDetailsSchema,
   security: professionalSecuritySchema,
@@ -218,7 +235,10 @@ export type BookingFormValues = yup.InferType<typeof bookingScheduleSchema> &
 
 export type LoginFormValues = yup.InferType<typeof loginValidationSchema>
 export type ClientSignUpFormValues = yup.InferType<typeof clientSignUpValidationSchema>
+export type ForgotPasswordFormValues = yup.InferType<typeof forgotPasswordValidationSchema>
+export type ResetPasswordFormValues = yup.InferType<typeof resetPasswordValidationSchema>
 export type ProfessionalSignUpFormValues = yup.InferType<typeof professionalAccountSchema> &
+  yup.InferType<typeof professionalVerifySchema> &
   yup.InferType<typeof professionalPersonalSchema> &
   yup.InferType<typeof professionalDetailsSchema> &
   yup.InferType<typeof professionalSecuritySchema>
@@ -270,4 +290,14 @@ export const PROFESSIONAL_SIGN_UP_INITIAL_VALUES: ProfessionalSignUpFormValues =
   ssnLastFour: "",
   password: "",
   agreeToTerms: false,
+  verificationCode: "",
+}
+
+export const FORGOT_PASSWORD_INITIAL_VALUES: ForgotPasswordFormValues = {
+  emailAddress: "",
+}
+
+export const RESET_PASSWORD_INITIAL_VALUES: ResetPasswordFormValues = {
+  password: "",
+  confirmPassword: "",
 }
