@@ -1,5 +1,6 @@
 "use client"
 
+import { useMutation } from "@tanstack/react-query"
 import { useFormik } from "formik"
 import Link from "next/link"
 import { useState } from "react"
@@ -9,7 +10,6 @@ import { FormikInputField } from "@/components/form/formik/formik-input-field"
 import { SubmitButton } from "@/components/form/submit-button"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { ROUTES } from "@/config/site"
-import { simulateRequest } from "@/lib/simulate-request"
 import { cn } from "@/lib/utils"
 import {
   FORGOT_PASSWORD_INITIAL_VALUES,
@@ -17,6 +17,7 @@ import {
   type ForgotPasswordFormValues,
 } from "@/schemas/validation-schemas"
 
+import { requestPasswordReset } from "../api"
 import { PASSWORD_RECOVERY_CONTENT } from "../data/content"
 import { runWithErrorToast } from "../utils"
 import { AuthHeader } from "./auth-header"
@@ -25,12 +26,16 @@ const SEND_LINK_ERROR_MESSAGE = "We couldn't send the reset link. Please try aga
 
 export function ForgotPasswordFlow() {
   const [sentTo, setSentTo] = useState<string | null>(null)
+  const { mutateAsync: sendResetLink } = useMutation({ mutationFn: requestPasswordReset })
 
   const formik = useFormik<ForgotPasswordFormValues>({
     initialValues: FORGOT_PASSWORD_INITIAL_VALUES,
     validationSchema: forgotPasswordValidationSchema,
     onSubmit: async ({ emailAddress }) => {
-      const isSent = await runWithErrorToast(simulateRequest, SEND_LINK_ERROR_MESSAGE)
+      const isSent = await runWithErrorToast(
+        () => sendResetLink(emailAddress),
+        SEND_LINK_ERROR_MESSAGE
+      )
       if (isSent) setSentTo(emailAddress.trim())
     },
   })

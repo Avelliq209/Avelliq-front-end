@@ -9,20 +9,20 @@ import { FormikPasswordField } from "@/components/form/formik/formik-password-fi
 import { SubmitButton } from "@/components/form/submit-button"
 import { buttonVariants } from "@/components/ui/button"
 import { ROUTES } from "@/config/site"
-import { simulateRequest } from "@/lib/simulate-request"
 import { cn } from "@/lib/utils"
 import { LOGIN_INITIAL_VALUES, loginValidationSchema } from "@/schemas/validation-schemas"
 
-import { SIGN_IN_REDIRECTS } from "../data/content"
+import { ROLE_LANDING_PAGES } from "../data/content"
 import { useAuthForm } from "../hooks/use-auth-form"
-import type { AuthRole } from "../types"
+import { useLogin } from "../hooks/use-auth-queries"
 
-export function SignInForm({ role }: { role: AuthRole }) {
+export function SignInForm() {
+  const { mutateAsync: login } = useLogin()
   const formik = useAuthForm({
     initialValues: LOGIN_INITIAL_VALUES,
     validationSchema: loginValidationSchema,
-    request: simulateRequest,
-    redirectTo: SIGN_IN_REDIRECTS[role],
+    request: login,
+    redirectTo: (user) => ROLE_LANDING_PAGES[user.role],
     successMessage: "Login successful",
     errorMessage: "Login failed. Please check your details and try again.",
   })

@@ -1,16 +1,17 @@
 "use client"
 
+import { useMutation } from "@tanstack/react-query"
 import { useFormik } from "formik"
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { toast } from "sonner"
 
-import { simulateRequest } from "@/lib/simulate-request"
 import {
   PROFESSIONAL_SIGN_UP_INITIAL_VALUES,
   PROFESSIONAL_SIGN_UP_SCHEMAS,
   type ProfessionalSignUpFormValues,
 } from "@/schemas/validation-schemas"
 
+import { registerProfessional, sendEmailVerificationCode, verifyEmailCode } from "../api"
 import { PROFESSIONAL_SIGN_UP_STAGES } from "../data/content"
 import type { ProfessionalSignUpStep } from "../types"
 import { authHref, runWithErrorToast } from "../utils"
@@ -29,12 +30,20 @@ const VERIFY_CODE_ERROR_MESSAGE = "We couldn't verify that code. Please try agai
 
 export function useProfessionalSignUp() {
   const [step, setStep] = useState<ProfessionalSignUpStep>("account")
-  const [isResending, setIsResending] = useState(false)
+  const verificationToken = useRef<string | null>(null)
+  const sendCode = useMutation({ mutationFn: sendEmailVerificationCode })
+  const verifyCode = useMutation({
+    mutationFn: ({ email, code }: { email: string; code: string }) => verifyEmailCode(email, code),
+  })
+  const register = useMutation({
+    mutationFn: (values: ProfessionalSignUpFormValues) =>
+      registerProfessional(values, verificationToken.current ?? ""),
+  })
   const { secondsLeft: resendSecondsLeft, startCooldown } = useResendCooldown(RESEND_COOLDOWN_SECONDS)
   const stepIndex = STEPS.indexOf(step)
 
-  const createAccount = useAuthSubmit<ProfessionalSignUpFormValues>({
-    request: simulateRequest,
+  const createAccount = useAuthSubmit({
+    request: register.mutateAsync,
     redirectTo: authHref("sign-in", "professional"),
     successMessage: "Application received. Please sign in to continue.",
     errorMessage: "We couldn't create your account. Please try again.",
@@ -47,14 +56,23 @@ export function useProfessionalSignUp() {
       if (step === "security") return createAccount(values, helpers)
 
       if (step === "account") {
-        const isSent = await runWithErrorToast(simulateRequest, SEND_CODE_ERROR_MESSAGE)
+        verificationToken.current = null
+        const isSent = await runWithErrorToast(
+          () => sendCode.mutateAsync(values.emailAddress),
+          SEND_CODE_ERROR_MESSAGE
+        )
         if (!isSent) return
         helpers.setFieldValue("verificationCode", "", false)
         startCooldown()
       }
 
       if (step === "verify") {
-        const isVerified = await runWithErrorToast(simulateRequest, VERIFY_CODE_ERROR_MESSAGE)
+        const isVerified = await runWithErrorToast(async () => {
+          verificationToken.current = await verifyCode.mutateAsync({
+            email: values.emailAddress,
+            code: values.verificationCode,
+          })
+        }, VERIFY_CODE_ERROR_MESSAGE)
         if (!isVerified) return
       }
 
@@ -75,9 +93,10 @@ export function useProfessionalSignUp() {
   }
 
   async function resendCode() {
-    setIsResending(true)
-    const isSent = await runWithErrorToast(simulateRequest, SEND_CODE_ERROR_MESSAGE)
-    setIsResending(false)
+    const isSent = await runWithErrorToast(
+      () => sendCode.mutateAsync(formik.values.emailAddress),
+      SEND_CODE_ERROR_MESSAGE
+    )
     if (!isSent) return
     startCooldown()
     toast.success(`We sent a new code to ${formik.values.emailAddress}.`)
@@ -90,7 +109,7 @@ export function useProfessionalSignUp() {
     goToStep,
     goBack,
     resendCode,
-    isResending,
+    isResending: sendCode.isPending,
     resendSecondsLeft,
   }
 }

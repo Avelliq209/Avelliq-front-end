@@ -14,6 +14,7 @@ import type {
   AuthScreenContent,
   AuthTagline,
   ProfessionalSignUpStage,
+  UserRole,
 } from "../types"
 
 export const AUTH_SLIDES: { image: StaticImageData; alt: string }[] = [
@@ -95,9 +96,11 @@ export const AUTH_ROUTES: Record<AuthMode, string> = {
   "sign-up": ROUTES.signUp,
 }
 
-export const SIGN_IN_REDIRECTS: Record<AuthRole, string> = {
-  client: ROUTES.dashboard,
-  professional: ROUTES.home,
+// Professionals and agencies have no dashboard yet, so they land on the home page.
+export const ROLE_LANDING_PAGES: Record<UserRole, string> = {
+  CLIENT: ROUTES.dashboard,
+  PROFESSIONAL: ROUTES.home,
+  AGENCY: ROUTES.home,
 }
 
 export const PROFESSIONAL_SIGN_UP_STAGES: { stage: ProfessionalSignUpStage; label: string }[] = [

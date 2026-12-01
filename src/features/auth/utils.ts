@@ -1,5 +1,7 @@
 import { toast } from "sonner"
 
+import { getApiErrorMessage } from "@/lib/api/api-client"
+
 import { AUTH_ROUTES } from "./data/content"
 import type { AuthMode, AuthRole } from "./types"
 
@@ -18,7 +20,7 @@ export async function runWithErrorToast(request: () => Promise<void>, errorMessa
     return true
   } catch (error) {
     console.error(errorMessage, error)
-    toast.error(errorMessage)
+    toast.error(getApiErrorMessage(error, errorMessage))
     return false
   }
 }

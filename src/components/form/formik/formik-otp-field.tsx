@@ -27,14 +27,15 @@ export function FormikOtpField({ name, length, ...shellProps }: FormikOtpFieldPr
           autoComplete="one-time-code"
           aria-invalid={invalid}
           aria-describedby={describedBy}
+          containerClassName="w-full"
         >
-          <InputOTPGroup className="w-full gap-2 sm:w-auto sm:gap-3">
+          <InputOTPGroup className="w-full gap-2 sm:gap-3">
             {Array.from({ length }, (_, index) => (
               <InputOTPSlot
                 key={index}
                 index={index}
                 className={cn(
-                  "h-12 flex-1 rounded-[6px] border border-stroke text-lg font-semibold text-ink-strong first:rounded-[6px] last:rounded-[6px] sm:w-12 sm:flex-none",
+                  "h-12 min-w-0 flex-1 rounded-[6px] border border-stroke text-xl font-semibold text-ink-strong first:rounded-[6px] last:rounded-[6px] sm:h-14",
                   invalid && "border-destructive ring-3 ring-destructive/20"
                 )}
               />

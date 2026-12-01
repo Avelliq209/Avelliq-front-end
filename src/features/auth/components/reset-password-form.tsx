@@ -1,22 +1,27 @@
 "use client"
 
+import { useMutation } from "@tanstack/react-query"
+
 import { FormikForm } from "@/components/form/formik/formik-form"
 import { FormikPasswordField } from "@/components/form/formik/formik-password-field"
 import { SubmitButton } from "@/components/form/submit-button"
 import { ROUTES } from "@/config/site"
-import { simulateRequest } from "@/lib/simulate-request"
 import {
   RESET_PASSWORD_INITIAL_VALUES,
   resetPasswordValidationSchema,
 } from "@/schemas/validation-schemas"
 
+import { resetPassword } from "../api"
 import { useAuthForm } from "../hooks/use-auth-form"
 
-export function ResetPasswordForm() {
+export function ResetPasswordForm({ token }: { token: string }) {
+  const { mutateAsync: updatePassword } = useMutation({
+    mutationFn: (password: string) => resetPassword(token, password),
+  })
   const formik = useAuthForm({
     initialValues: RESET_PASSWORD_INITIAL_VALUES,
     validationSchema: resetPasswordValidationSchema,
-    request: simulateRequest,
+    request: ({ password }) => updatePassword(password),
     redirectTo: ROUTES.signIn,
     successMessage: "Password updated. Please sign in with your new password.",
     errorMessage: "We couldn't reset your password. Please try again.",

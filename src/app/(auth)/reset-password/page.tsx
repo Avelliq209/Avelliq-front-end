@@ -19,13 +19,13 @@ export const metadata: Metadata = {
 
 export default async function ResetPasswordPage({ searchParams }: PageProps<"/reset-password">) {
   const { token } = await searchParams
-  const hasToken = typeof token === "string" && token.length > 0
+  const resetToken = typeof token === "string" && token.length > 0 ? token : null
 
   return (
     <PasswordRecoveryShell>
-      <AuthHeader {...PASSWORD_RECOVERY_CONTENT[hasToken ? "reset" : "expired"]} />
-      {hasToken ? (
-        <ResetPasswordForm />
+      <AuthHeader {...PASSWORD_RECOVERY_CONTENT[resetToken ? "reset" : "expired"]} />
+      {resetToken ? (
+        <ResetPasswordForm token={resetToken} />
       ) : (
         <Link href={ROUTES.forgotPassword} className={cn(buttonVariants({ size: "pill-lg" }), "w-full")}>
           Request a New Link
