@@ -190,9 +190,14 @@ const END_TIME_REQUIRED = "Choose an end time."
 const END_AFTER_START = "End time must be after the start time."
 const isAfter = (startTime: string) => (value?: string) => Boolean(value && value > startTime)
 
-const bookingScheduleSchema = yup.object({
+export const rescheduleValidationSchema = yup.object({
   date: scheduleDate,
   startTime: yup.string().required("Choose a start time."),
+})
+
+export type RescheduleFormValues = yup.InferType<typeof rescheduleValidationSchema>
+
+const bookingScheduleSchema = rescheduleValidationSchema.shape({
   endTime: yup
     .string()
     .required(END_TIME_REQUIRED)
