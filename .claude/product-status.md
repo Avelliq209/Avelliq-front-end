@@ -49,7 +49,7 @@ src/
   components/
     ui/                      shadcn primitives only (button has custom variants and sizes)
     form/                    TextInput, SelectInput, PillSearchInput, PillSelect (styled, usable without a form) and react-hook-form bound InputField, SelectField, TextareaField, CheckboxField built on a shared FormField (label, optional marker, description, error, aria wiring)
-    layout/                  announcement-bar, site-header, header-actions, main-nav, mobile-nav (Sheet), logo, site-footer, newsletter-form, cta-banner
+    layout/                  announcement-bar, site-header, header-actions, main-nav, mobile-nav (Sheet), logo (home link), wordmark (Wordmark and BrandMark SVGs, colored with `currentColor`), site-footer, newsletter-form, cta-banner
     shared/                  Section, SectionHeading (eyebrow or label, title, description, align), HeroTexture, SectionTitle, SectionDescription, EyebrowBadge, UnderlineTabs, PageNavigation, ListFooter, EmptyResults, PhotoCard, CarouselDots, CheckListItem, IconTile, StarRating, CirclePattern, ComingSoonButton
     motion/                  HeroMotion (intro-synced hero entrance), SmoothScroll, IntroOverlay, Reveal, RevealText, ImageReveal, Magnetic, CountUp
   features/
@@ -113,7 +113,7 @@ Carousels:
 - Always use `REVEAL_TRIGGER` for scroll reveals. It uses `toggleActions: "play complete none none"` so fast flicks never leave content invisible
 - `SmoothScroll` refreshes ScrollTrigger on body resize and `document.fonts.ready`; needed because font loading re-wraps headings on mobile
 - `SectionTitle` reveals line by line automatically; `SectionDescription` and `EyebrowBadge` fade up (pass `animate={false}` to opt out)
-- Intro overlay plays once per session (`sessionStorage`), locks Lenis, and dispatches an intro-complete event that the hero waits for; a CSS fallback hides it after 3s
+- Intro overlay plays the logo video (`public/videos/logo-intro.mp4`, a 4s trim and crop of the supplied animation) once per session (`sessionStorage`), skips on click or key press, goes straight to the page if autoplay is refused, locks Lenis, and dispatches an intro-complete event that the hero waits for; a CSS fallback hides it after 3s
 - Use `useScrollLock` for any dialog or sheet (stops Lenis), and add `data-lenis-prevent` to scrollable overlay content
 - Sections stay server components; only the thin motion wrappers are client components
 - Reduced motion: no intro, no Lenis, no pins, content renders static
