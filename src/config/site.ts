@@ -82,7 +82,8 @@ export const MAIN_NAV: NavItem[] = [
   { title: "Home", href: ROUTES.home },
   { title: "Services", href: ROUTES.services },
   { title: "Trust & Safety", href: ROUTES.trustSafety },
-  { title: "Resources", href: "#", hasMenu: true },
+  // Hidden until the client decides what Resources should contain.
+  // { title: "Resources", href: "#", hasMenu: true },
   { title: "Contact Us", href: ROUTES.contact },
   { title: "FAQs", href: ROUTES.faqs },
 ]
