@@ -35,26 +35,6 @@ export interface BlockedTime {
   isFullDay: boolean
 }
 
-export type CareRequestStatus = "pending" | "accepted" | "declined" | "expired"
-
-export interface CareRequest {
-  id: string
-  client: CareClient
-  service: string
-  serviceDetail: string
-  /** Who or what the care is for, such as "2 children". */
-  careFor: string
-  start: Date
-  end: Date
-  hours: number
-  hourlyRate: number
-  distanceMiles: number
-  city: string
-  description: string
-  status: CareRequestStatus
-  isNew: boolean
-}
-
 export type ActivityKind = "request" | "confirmed" | "message"
 
 export interface Activity {

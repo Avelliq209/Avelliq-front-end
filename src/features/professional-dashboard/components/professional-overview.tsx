@@ -10,6 +10,7 @@ import { formatMonthDayYear } from "@/lib/date"
 
 import { EARNINGS_SUMMARIES, PROFESSIONAL_PROFILE } from "../data/mock-dashboard"
 import { useProfessionalActivity } from "../hooks/use-professional-activity"
+import { useProfessionalCareRequests } from "../hooks/use-professional-care-requests"
 import { useProfessionalSchedule } from "../hooks/use-professional-schedule"
 import { CareRequestsCard } from "./care-requests-card"
 import { GrowBusinessCard } from "./grow-business-card"
@@ -25,6 +26,7 @@ import { UpcomingJobsCard } from "./upcoming-jobs-card"
 export function ProfessionalOverview() {
   const { data: schedule, isError, refetch } = useProfessionalSchedule()
   const activity = useProfessionalActivity()
+  const { data: openRequests } = useProfessionalCareRequests("open")
 
   const stats: DashboardStat[] | null =
     schedule && activity
@@ -39,9 +41,9 @@ export function ProfessionalOverview() {
           },
           {
             icon: Clock,
-            label: "Pending Requests",
-            value: activity.pendingRequests.length,
-            hint: "Awaiting your response",
+            label: "Open Requests",
+            value: openRequests?.total ?? "–",
+            hint: "In your service category",
           },
           {
             icon: Star,
@@ -83,7 +85,7 @@ export function ProfessionalOverview() {
             </div>
           </div>
           <div className="grid grid-cols-1 gap-5 @4xl/page:grid-cols-2">
-            <CareRequestsCard requests={activity.pendingRequests} />
+            <CareRequestsCard requests={openRequests?.items ?? []} />
             <GrowBusinessCard />
           </div>
         </>

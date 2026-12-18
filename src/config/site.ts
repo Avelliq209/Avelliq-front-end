@@ -47,6 +47,7 @@ export const ROUTES = {
   resetPassword: "/reset-password",
   dashboard: "/dashboard",
   findCare: "/dashboard/find-care",
+  careRequests: "/dashboard/care-requests",
   bookings: "/dashboard/bookings",
   messages: "/dashboard/messages",
   payments: "/dashboard/payments",

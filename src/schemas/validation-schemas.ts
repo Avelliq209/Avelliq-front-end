@@ -107,7 +107,7 @@ export const careRequestValidationSchema = yup.object({
     "Select how many children."
   ),
   childrenAges: yup.string().trim().max(100, "Keep this under 100 characters.").default(""),
-  location: requiredText("Location is required."),
+  location: requiredText("Location is required.").max(100, "Keep this under 100 characters."),
   startDate: yup
     .string()
     .required("Preferred start date is required.")
@@ -122,6 +122,12 @@ export const careRequestValidationSchema = yup.object({
     .max(1000, "Keep this under 1000 characters.")
     .default(""),
 })
+
+export const careRequestApplicationSchema = yup.object({
+  message: yup.string().trim().max(500, "Keep this under 500 characters.").default(""),
+})
+
+export type CareRequestApplicationValues = yup.InferType<typeof careRequestApplicationSchema>
 
 const scheduleDate = yup
   .string()
