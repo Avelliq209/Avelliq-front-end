@@ -62,6 +62,7 @@ export const ROUTES = {
   professionalReviews: "/professional/reviews",
   professionalMessages: "/professional/messages",
   professionalProfile: "/professional/profile",
+  professionalProfileDetails: "/professional/profile/details",
   professionalHelp: "/professional/help",
   professionalSettings: "/professional/settings",
   adminDashboard: "/admin",

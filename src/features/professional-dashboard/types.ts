@@ -141,7 +141,8 @@ export type ApplicationStatus = "PENDING_REVIEW" | "APPROVED" | "REJECTED"
 export interface ProfessionalListing {
   firstName: string
   lastName: string
-  serviceCategory: CareCategorySlug
+  /** Null until the registration questionnaire names a service that Find Care lists. */
+  serviceCategory: CareCategorySlug | null
   careType: string | null
   roleTitle: string
   hourlyRate: number | null

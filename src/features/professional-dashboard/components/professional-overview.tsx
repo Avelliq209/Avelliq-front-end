@@ -16,6 +16,7 @@ import { GrowBusinessCard } from "./grow-business-card"
 import { JobsLoadError } from "./jobs-load-error"
 import { ProfessionalWelcomeBanner } from "./professional-welcome-banner"
 import { ProfileCompletionCard } from "./profile-completion-card"
+import { ProfileDetailsCard } from "./profile-details-card"
 import { ProfileSummaryCard } from "./profile-summary-card"
 import { RecentActivityCard } from "./recent-activity-card"
 import { ScheduleSnapshotCard } from "./schedule-snapshot-card"
@@ -77,6 +78,7 @@ export function ProfessionalOverview() {
             <UpcomingJobsCard jobs={schedule.upcoming} today={schedule.now} />
             <div className="grid grid-cols-1 content-start gap-5 @2xl/page:col-span-2 @2xl/page:grid-cols-2 @6xl/page:col-span-1 @6xl/page:grid-cols-1">
               <ProfileCompletionCard />
+              <ProfileDetailsCard />
               <RecentActivityCard activity={activity.activity} now={activity.now} />
             </div>
           </div>
