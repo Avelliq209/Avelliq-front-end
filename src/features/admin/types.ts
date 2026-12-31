@@ -326,18 +326,24 @@ export interface ContentFilters {
 export interface ServicePerformance {
   service: ServiceCategory
   bookings: number
+  /** Everything clients paid, including anything refunded since. */
   grossValue: number
 }
 
 /** One 30-day reporting window, with booking volume split into equal buckets. */
 export interface ReportPeriod {
-  id: string
   start: Date
   end: Date
   bookingVolume: number[]
   outcomes: Record<AdminBookingStatus, number>
   services: ServicePerformance[]
-  averageRating: number
+  /** Null when no reviews were left in the period. */
+  averageRating: number | null
+}
+
+export interface AdminReport {
+  current: ReportPeriod
+  prior: ReportPeriod
 }
 
 export type ApplicationDecision = "approved" | "rejected"

@@ -20,6 +20,7 @@ import {
   getAdminProfessional,
   getAdminProfessionalMetrics,
   getAdminProfessionals,
+  getAdminReport,
   getAdminReviewMetrics,
   getAdminReviews,
   getAdminUser,
@@ -48,7 +49,7 @@ import type {
 } from "../types"
 
 const SEARCH_DEBOUNCE_MS = 300
-/** The overview, bookings, payments and reviews change as people use Avelliq, so an open page keeps itself current. */
+/** The overview, bookings, payments, reviews and reports change as people use Avelliq, so an open page keeps itself current. */
 const POLL_MS = 60_000
 
 export const adminKeys = {
@@ -69,6 +70,7 @@ export const adminKeys = {
   allReviews: ["admin", "reviews"] as const,
   reviews: (params: unknown) => ["admin", "reviews", params] as const,
   reviewMetrics: ["admin", "reviews", "metrics"] as const,
+  report: (end: string) => ["admin", "reports", end] as const,
 }
 
 function toPageSlice<T>({ items, total, page, pageSize }: AdminPage<T>): PageSlice<T> {
@@ -293,6 +295,13 @@ export const useAdminActivity = () =>
   useQuery({
     queryKey: [...adminKeys.overview, "activity"],
     queryFn: getAdminActivity,
+    refetchInterval: POLL_MS,
+  })
+
+export const useAdminReport = (end: string) =>
+  useQuery({
+    queryKey: adminKeys.report(end),
+    queryFn: () => getAdminReport(end),
     refetchInterval: POLL_MS,
   })
 
