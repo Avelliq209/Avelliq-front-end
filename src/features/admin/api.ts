@@ -114,6 +114,10 @@ export async function getAdminUser(id: string): Promise<AdminUserDetail> {
   }
 }
 
+export async function setSuspension(id: string, suspended: boolean) {
+  await apiClient.put(`${ADMIN_PATH}/users/${id}/suspension`, { suspended })
+}
+
 export async function getAdminProfessionals(
   filters: ProfessionalFilters,
   page: number
@@ -218,6 +222,10 @@ export async function getAdminBooking(id: string): Promise<AdminBookingDetail> {
     paidAt: toOptionalDate(data.paidAt),
     refundedAt: toOptionalDate(data.refundedAt),
   }
+}
+
+export async function cancelAdminBooking(id: string, refund: boolean) {
+  await apiClient.post(`${ADMIN_PATH}/bookings/${id}/cancel`, { refund })
 }
 
 type PaymentDates = "createdAt" | "paidAt" | "refundedAt" | "failedAt"

@@ -35,7 +35,7 @@ export type AdminActivity = {
 } & (
   | { kind: "booking"; service: ServiceCategory; status: AdminBookingStatus }
   | { kind: "payment"; amount: number; status: "paid" | "refunded" }
-  | { kind: "registration"; status: "active" | "pending" }
+  | { kind: "registration"; status: UserStatus }
   | { kind: "application"; status: VerificationStatus }
   | { kind: "review"; rating: number; status: ReviewStatus }
 )
@@ -67,7 +67,7 @@ export type UserStatus = "active" | "pending" | "suspended"
 
 export interface UserActivity {
   id: string
-  kind: "booking" | "verified" | "created"
+  kind: "booking" | "verified" | "created" | "suspended"
   label: string
   at: Date
 }
@@ -92,6 +92,14 @@ export interface AdminUserDetail extends AdminUser {
   activity: UserActivity[]
 }
 
+/** The account a suspend or reactivate prompt is about. */
+export interface SuspensionTarget {
+  id: string
+  name: string
+  type: UserType
+  isSuspended: boolean
+}
+
 export interface UserMetrics {
   total: number
   active: number
@@ -113,7 +121,7 @@ export type ServiceCategory =
 
 export type VerificationStatus = "verified" | "pending-review" | "action-required"
 
-export type ProfessionalAvailability = "available" | "not-listed"
+export type ProfessionalAvailability = "available" | "not-listed" | "suspended"
 
 export type CredentialKind = "email" | "background-check" | "qualification"
 

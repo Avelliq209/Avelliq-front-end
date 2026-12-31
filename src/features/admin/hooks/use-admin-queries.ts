@@ -9,6 +9,7 @@ import { getApiErrorMessage } from "@/lib/api/api-client"
 import type { PageSlice } from "@/lib/pagination"
 
 import {
+  cancelAdminBooking,
   decideApplication,
   getAdminActivity,
   getAdminBooking,
@@ -28,6 +29,7 @@ import {
   getPlatformGrowth,
   getTopServices,
   moderateReview,
+  setSuspension,
 } from "../api"
 import { INITIAL_PROFESSIONAL_FILTERS } from "../lib/filter-professionals"
 import {
@@ -42,6 +44,7 @@ import type {
   AdminReview,
   ApplicationDecision,
   OverviewPeriod,
+  SuspensionTarget,
 } from "../types"
 
 const SEARCH_DEBOUNCE_MS = 300
@@ -49,6 +52,7 @@ const SEARCH_DEBOUNCE_MS = 300
 const POLL_MS = 60_000
 
 export const adminKeys = {
+  all: ["admin"] as const,
   overview: ["admin", "overview"] as const,
   users: (params: unknown) => ["admin", "users", params] as const,
   userMetrics: ["admin", "users", "metrics"] as const,
@@ -291,3 +295,36 @@ export const useAdminActivity = () =>
     queryFn: getAdminActivity,
     refetchInterval: POLL_MS,
   })
+
+interface SuspensionChange {
+  target: SuspensionTarget
+  suspended: boolean
+}
+
+export function useSetSuspension() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ target, suspended }: SuspensionChange) => setSuspension(target.id, suspended),
+    onSuccess: (_, { target, suspended }) =>
+      toast.success(`${target.name} was ${suspended ? "suspended" : "reactivated"}.`),
+    onError: (error) =>
+      toast.error(getApiErrorMessage(error, "We couldn't update this account. Please try again.")),
+    // Accounts appear on several admin pages: users, professionals and the overview.
+    onSettled: () => queryClient.invalidateQueries({ queryKey: adminKeys.all }),
+  })
+}
+
+export function useCancelAdminBooking() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ id, refund }: { id: string; refund: boolean }) => cancelAdminBooking(id, refund),
+    onSuccess: (_, { id, refund }) =>
+      toast.success(`Booking #${id} was cancelled${refund ? " and refunded" : ""}.`),
+    onError: (error) =>
+      toast.error(getApiErrorMessage(error, "We couldn't cancel this booking. Please try again.")),
+    // Bookings, payments, user totals and the overview all count this booking.
+    onSettled: () => queryClient.invalidateQueries({ queryKey: adminKeys.all }),
+  })
+}
